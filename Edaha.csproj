@@ -9,6 +9,11 @@
     <AssemblyName>Edaha</AssemblyName>
     <RootNamespace>Edaha</RootNamespace>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <ApplicationIcon>Assets\edaha.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\edaha.ico" />
+  </ItemGroup>
 
 </Project>
