@@ -6,35 +6,7 @@
         AllowDrop="True" Drop="Window_Drop" UseLayoutRounding="True">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="Bg" Color="#1E1F22"/>
-        <SolidColorBrush x:Key="PanelBg" Color="#26282C"/>
-        <SolidColorBrush x:Key="Fg" Color="#DCDDDE"/>
-        <SolidColorBrush x:Key="Dim" Color="#8B8F97"/>
-
-        <Style x:Key="RowStyle" TargetType="ListBoxItem">
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Margin" Value="0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="Transparent">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2A2D33"/>
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2F4470"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
+        <!-- 配色 (Bg / PanelBg / Fg / Dim) と RowStyle は App.xaml にある -->
         <DataTemplate x:Key="RepoTemplate" DataType="{x:Type local:RepoEntry}">
             <StackPanel Margin="10,6" ToolTip="{Binding Path}">
                 <TextBlock Text="{Binding Name}" Foreground="{StaticResource Fg}" FontSize="13.5"
@@ -146,14 +118,17 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="240"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="RepoTitle" Foreground="{StaticResource Fg}" FontSize="15" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis"/>
                 <CheckBox x:Name="AllBox" Grid.Column="1" Content="全ブランチ" IsChecked="True" Margin="8,8"
                           VerticalAlignment="Center" Click="Reload_Click"/>
-                <Button Grid.Column="2" Content="更新 (F5)" Margin="4,8" Padding="12,4" Click="Reload_Click"/>
-                <TextBox x:Name="SearchBox" Grid.Column="3" Margin="4,8,8,8" VerticalContentAlignment="Center"
+                <Button Grid.Column="2" Content="ブランチ比較..." Margin="4,8" Padding="12,4" Click="Compare_Click"
+                        ToolTip="2つのブランチの差分を別ウィンドウで表示 (Ctrl+D)"/>
+                <Button Grid.Column="3" Content="更新 (F5)" Margin="4,8" Padding="12,4" Click="Reload_Click"/>
+                <TextBox x:Name="SearchBox" Grid.Column="4" Margin="4,8,8,8" VerticalContentAlignment="Center"
                          KeyDown="SearchBox_KeyDown"
                          ToolTip="検索 (Ctrl+F)。Enter で次、Shift+Enter で前: メッセージ / 作者 / ハッシュ / ブランチ名"/>
             </Grid>

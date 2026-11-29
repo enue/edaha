@@ -30,6 +30,11 @@ public partial class MainWindow : Window
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.F5) { _ = ReloadAsync(); e.Handled = true; }
+            else if (e.Key == Key.D && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                _ = OpenCompareAsync();
+                e.Handled = true;
+            }
             else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
             {
                 SearchBox.Focus();
@@ -41,8 +46,17 @@ public partial class MainWindow : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        // 使い方: Edaha.exe [リポジトリのパス] [--screenshot 出力.png]
+        // 使い方: Edaha.exe [リポジトリのパス] [--compare 基準 比較] [--screenshot 出力.png]
         var args = Environment.GetCommandLineArgs().Skip(1).ToList();
+        string? compareBase = null, compareTarget = null;
+        var ci = args.IndexOf("--compare");
+        if (ci >= 0 && ci + 2 < args.Count)
+        {
+            compareBase = args[ci + 1];
+            compareTarget = args[ci + 2];
+            args.RemoveRange(ci, 3);
+        }
+
         string? shot = null;
         var si = args.IndexOf("--screenshot");
         if (si >= 0 && si + 1 < args.Count)
@@ -58,18 +72,41 @@ public partial class MainWindow : Window
         var start = args.FirstOrDefault() ?? last ?? saved.FirstOrDefault();
         if (start != null) await OpenRepoAsync(start);
 
+        CompareWindow? compare = null;
+        if (compareBase != null) compare = await OpenCompareAsync(compareBase, compareTarget);
+
         if (shot != null)
         {
-            if (_rows.Count > 0)
+            if (compare == null && _rows.Count > 0)
             {
                 CommitList.SelectedIndex = 0;
                 DetailBox.Text = await GitService.LoadDetailsAsync(_repo!, _rows[0].Hash);
             }
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
-            SaveScreenshot(shot);
+            // --compare と併用したときは比較ウィンドウの方を書き出す
+            SaveScreenshot(compare?.RootElement ?? Root, shot);
             Application.Current.Shutdown();
         }
     }
+
+    // ---- ブランチ比較 ----
+
+    /// <summary>いま開いているリポジトリのブランチ比較ウィンドウを開く。何度でも開ける。</summary>
+    private async Task<CompareWindow?> OpenCompareAsync(string? baseName = null, string? targetName = null)
+    {
+        if (_repo == null)
+        {
+            StatusText.Text = "先にリポジトリを開いてください";
+            return null;
+        }
+
+        var window = new CompareWindow(_repo);
+        window.Show();
+        await window.InitAsync(baseName, targetName);
+        return window;
+    }
+
+    private async void Compare_Click(object sender, RoutedEventArgs e) => await OpenCompareAsync();
 
     // ---- リポジトリの切り替え ----
 
@@ -287,10 +324,10 @@ public partial class MainWindow : Window
         if (CommitList.SelectedItem is CommitRow row) Clipboard.SetText(row.Subject);
     }
 
-    private void SaveScreenshot(string file)
+    private static void SaveScreenshot(FrameworkElement element, string file)
     {
-        var bmp = new RenderTargetBitmap((int)Root.ActualWidth, (int)Root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-        bmp.Render(Root);
+        var bmp = new RenderTargetBitmap((int)element.ActualWidth, (int)element.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(element);
         var enc = new PngBitmapEncoder();
         enc.Frames.Add(BitmapFrame.Create(bmp));
         using var fs = File.Create(file);

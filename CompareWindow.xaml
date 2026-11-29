@@ -1,0 +1,145 @@
+<Window x:Class="Edaha.CompareWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Edaha"
+        Title="ブランチ比較 - Edaha" Icon="Assets/edaha.ico" Width="1240" Height="780" MinWidth="760" MinHeight="400"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <!-- 差分の1行。背景色は行の種類で決まり、選択時は上に半透明の色を重ねる -->
+        <Style x:Key="DiffRowStyle" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid Background="{Binding Background}">
+                            <Border x:Name="Sel" Background="#553D6FD0" Visibility="Collapsed"/>
+                            <ContentPresenter/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Sel" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="DiffLineTemplate" DataType="{x:Type local:DiffLine}">
+            <TextBlock Text="{Binding Content}" Foreground="{Binding Foreground}" Margin="8,1,16,1"/>
+        </DataTemplate>
+
+        <DataTemplate x:Key="FileTemplate" DataType="{x:Type local:DiffFile}">
+            <Grid Margin="8,4" ToolTip="{Binding ToolTip}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="22"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="St" Text="{Binding StatusLetter}" FontFamily="Consolas" FontWeight="Bold"
+                           Foreground="#E2C55A" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource Fg}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Dir}" Foreground="{StaticResource Dim}" FontSize="11"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding AddedText}" Foreground="#7EE787" FontFamily="Consolas"
+                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBlock Grid.Column="3" Text="{Binding DeletedText}" Foreground="#FF8A8A" FontFamily="Consolas"
+                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding StatusLetter}" Value="A">
+                    <Setter TargetName="St" Property="Foreground" Value="#7EE787"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusLetter}" Value="D">
+                    <Setter TargetName="St" Property="Foreground" Value="#FF8A8A"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusLetter}" Value="R">
+                    <Setter TargetName="St" Property="Foreground" Value="#7FB2FF"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusLetter}" Value="C">
+                    <Setter TargetName="St" Property="Foreground" Value="#7FB2FF"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="Root" Background="{StaticResource Bg}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 比較する2つのブランチ -->
+        <Border Background="{StaticResource PanelBg}">
+            <WrapPanel Margin="8,4">
+                <TextBlock Text="基準" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="4,0,6,0"/>
+                <ComboBox x:Name="BaseBox" Width="260" Margin="0,4" SelectionChanged="Ref_SelectionChanged"
+                          ToolTip="比較のもとになるブランチ（例: main）"/>
+                <Button Content="⇄" Margin="8,4" Padding="10,4" Click="Swap_Click" ToolTip="基準と比較を入れ替える"/>
+                <TextBlock Text="比較" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="TargetBox" Width="260" Margin="0,4" SelectionChanged="Ref_SelectionChanged"
+                          ToolTip="基準と比べて何が変わったかを見たいブランチ"/>
+                <CheckBox x:Name="MergeBaseBox" Content="分岐点からの変更だけ" IsChecked="True" Margin="16,4,8,4"
+                          VerticalAlignment="Center" Click="Option_Click"
+                          ToolTip="オン: 「比較」側が分岐してから加えた変更だけを表示（プルリクエストと同じ見え方）&#10;オフ: 2つのブランチの現在の内容をそのまま比べる"/>
+                <Button Content="更新 (F5)" Margin="4,4" Padding="12,4" Click="Refresh_Click"/>
+            </WrapPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" MinWidth="160" MaxWidth="700"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 変更されたファイル -->
+            <ListBox x:Name="FileList" Background="{StaticResource PanelBg}" BorderThickness="0" Padding="0"
+                     ItemTemplate="{StaticResource FileTemplate}" ItemContainerStyle="{StaticResource RowStyle}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="FileList_SelectionChanged">
+                <ListBox.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="パスをコピー" Click="CopyPath_Click"/>
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+            </ListBox>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="#33363C"/>
+
+            <!-- 選んだファイルの差分 -->
+            <ListBox x:Name="DiffList" Grid.Column="2" Background="{StaticResource Bg}" BorderThickness="0" Padding="0"
+                     FontFamily="Consolas, MS Gothic" FontSize="12.5" SelectionMode="Extended"
+                     ItemTemplate="{StaticResource DiffLineTemplate}" ItemContainerStyle="{StaticResource DiffRowStyle}"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" KeyDown="DiffList_KeyDown">
+                <ListBox.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="選択した行をコピー (Ctrl+C)" Click="CopyLines_Click"/>
+                        <MenuItem Header="すべて選択 (Ctrl+A)" Click="SelectAllLines_Click"/>
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+            </ListBox>
+
+            <TextBlock x:Name="EmptyText" Grid.Column="2" Foreground="{StaticResource Dim}" FontSize="15"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                       TextWrapping="Wrap" Margin="24" Visibility="Collapsed"/>
+        </Grid>
+
+        <Border Grid.Row="2" Background="{StaticResource PanelBg}" Padding="8,3">
+            <DockPanel>
+                <TextBlock x:Name="AheadBehindText" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="12"/>
+                <TextBlock x:Name="StatusText" Foreground="{StaticResource Dim}" FontSize="12"
+                           TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
