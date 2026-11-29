@@ -9,7 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
-namespace GitTreeView;
+namespace Edaha;
 
 public partial class MainWindow : Window
 {
@@ -41,7 +41,7 @@ public partial class MainWindow : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        // 使い方: GitTreeView.exe [リポジトリのパス] [--screenshot 出力.png]
+        // 使い方: Edaha.exe [リポジトリのパス] [--screenshot 出力.png]
         var args = Environment.GetCommandLineArgs().Skip(1).ToList();
         string? shot = null;
         var si = args.IndexOf("--screenshot");
@@ -101,7 +101,7 @@ public partial class MainWindow : Window
 
         RepoTitle.Text = entry.Name;
         RepoTitle.ToolTip = root;
-        Title = entry.Name + " - Git Tree View";
+        Title = entry.Name + " - Edaha";
         SaveRepos();
 
         CommitList.SelectedItem = null;
@@ -177,7 +177,7 @@ public partial class MainWindow : Window
         CommitList.ItemsSource = null;
         DetailBox.Text = "";
         RepoTitle.Text = "";
-        Title = "Git Tree View";
+        Title = "Edaha";
         EmptyText.Text = "左の一覧からリポジトリを選んでください";
         EmptyText.Visibility = Visibility.Visible;
         StatusText.Text = $"{entry.Name} を一覧から外しました";

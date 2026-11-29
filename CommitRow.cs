@@ -1,4 +1,4 @@
-namespace GitTreeView;
+namespace Edaha;
 
 public enum RefKind { Head, Branch, Remote, Tag }
 

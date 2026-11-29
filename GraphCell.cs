@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 
-namespace GitTreeView;
+namespace Edaha;
 
 /// <summary>1行分のコミットグラフを描く要素。上下の行と線がつながるよう、行の上端・下端まで描く。</summary>
 public class GraphCell : FrameworkElement

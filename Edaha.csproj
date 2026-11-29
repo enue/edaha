@@ -6,8 +6,8 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>GitTreeView</AssemblyName>
-    <RootNamespace>GitTreeView</RootNamespace>
+    <AssemblyName>Edaha</AssemblyName>
+    <RootNamespace>Edaha</RootNamespace>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 

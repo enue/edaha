@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 
-namespace GitTreeView;
+namespace Edaha;
 
 public static class GitService
 {

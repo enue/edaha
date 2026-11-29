@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace GitTreeView;
+namespace Edaha;
 
 public partial class App : Application
 {

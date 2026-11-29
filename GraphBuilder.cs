@@ -1,4 +1,4 @@
-namespace GitTreeView;
+namespace Edaha;
 
 /// <summary>
 /// コミット列（子が親より先に並んでいる前提）にレーンを割り当てる。
